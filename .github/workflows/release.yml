@@ -3,6 +3,9 @@ name: release
 on:
   push:
     tags: ["v*"]
+  # Builds and checks every archive without publishing anything: a way to try
+  # a change to this file before a tag depends on it
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,27 +17,91 @@ jobs:
     # newer $/ form would change nothing here
     uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
 
-  release:
+  build:
     needs: ci
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    # Actions from actions/* keep their tags; third-party ones are pinned by hash
+    strategy:
+      matrix:
+        include:
+          # musl: one file that depends on nothing in the system
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, name: linux_amd64 }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, name: linux_arm64 }
+          - { os: macos-latest, target: x86_64-apple-darwin, name: darwin_amd64 }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: darwin_arm64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows_amd64 }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc, name: windows_arm64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      NAME: ${{ matrix.name }}
     steps:
       # nosemgrep: github-actions-mutable-action-tag
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          # goreleaser publishes with GITHUB_TOKEN from its env, not through git
           persist-credentials: false
-      # Newest stable Go; never older than the toolchain line in go.mod
+      - run: rustup toolchain install stable --profile minimal --target "$TARGET"
+      - run: rustup default stable
+      - if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target "$TARGET"
+      # Each build runs on a runner of its own CPU, x86_64 macOS on the Arm
+      # runner through Rosetta. The version line is the one a bug report
+      # quotes, so it must be the tag's
+      - name: The build starts and is the crate's version
+        run: |
+          program="target/$TARGET/release/cmslens"
+          if [ "$RUNNER_OS" = Windows ]; then program="$program.exe"; fi
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "cmslens") | .version')
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Cargo.toml says $version, the tag is $GITHUB_REF_NAME"; exit 1
+          fi
+          got=$("$program" -version | tr -d '\r')
+          test "$got" = "cmslens $version" || { echo "the build says '$got', want 'cmslens $version'"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # The archive names of earlier releases, so links to them keep their form
+      - name: Pack
+        run: |
+          dir="cmslens_${VERSION}_$NAME"
+          mkdir "$dir"
+          cp LICENSE README.md README.ru.md "$dir/"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "target/$TARGET/release/cmslens.exe" "$dir/"
+            7z a "$dir.zip" "./$dir/*" > /dev/null
+          else
+            cp "target/$TARGET/release/cmslens" "$dir/"
+            tar -czf "$dir.tar.gz" -C "$dir" .
+          fi
       # nosemgrep: github-actions-mutable-action-tag
-      - uses: actions/setup-go@v7
+      - uses: actions/upload-artifact@v7
         with:
-          go-version: stable
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+          name: ${{ matrix.name }}
+          path: cmslens_*_${{ matrix.name }}.*
+          if-no-files-found: error
+
+  # Created only once every build is in: nobody downloads half a release
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # nosemgrep: github-actions-mutable-action-tag
+      - uses: actions/checkout@v7
         with:
-          version: "~> v2"
-          args: release --clean
+          persist-credentials: false
+      # nosemgrep: github-actions-mutable-action-tag
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      # Notes come from the merged pull requests, sorted by .github/release.yml,
+      # so a breaking change gets a section of its own
+      - run: |
+          cd dist
+          sha256sum -- * > checksums.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes --repo "$GITHUB_REPOSITORY" -- *
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
