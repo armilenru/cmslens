@@ -14,10 +14,10 @@
 //! `["Next.js", "WordPress"]`, an ordinary one `["WordPress"]`. The name with
 //! the higher score comes first; on a tie the engine does.
 //!
-//! The crate gives the same answers as the Go package it was translated from,
-//! byte for byte where the Go package wrote text: the expressions of the table
-//! keep RE2's ASCII meaning of `\b`, `\d` and `\s`, and a page in a legacy
-//! encoding is read the way Go reads a string that is not UTF-8.
+//! The crate replaced the Go module (last released as v0.2.0) and gives the
+//! same answers, byte for byte where the Go module wrote text: the expressions
+//! of the table keep RE2's ASCII meaning of `\b`, `\d` and `\s`, and a page in
+//! a legacy encoding is read the way Go read a string that is not UTF-8.
 
 mod domain;
 mod gostr;

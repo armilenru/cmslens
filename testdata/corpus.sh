@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2026 Oleg Smirnov
 # SPDX-License-Identifier: MIT
-# Downloads the markup of the domains in corpus.tsv for TestCorpus.
+# Downloads the markup of the domains in corpus.tsv for the corpus test.
 #
 # Sites answer differently depending on where you ask from: a datacenter
 # address often gets a challenge page or a refusal where a home connection gets
@@ -9,7 +9,7 @@
 #
 #   testdata/corpus.sh /tmp/corpus              every domain in corpus.tsv
 #   testdata/corpus.sh /tmp/corpus a.com b.org  only these
-#   CMSLENS_CORPUS=/tmp/corpus go test -count=1 -run TestCorpus -v .
+#   CMSLENS_CORPUS=/tmp/corpus cargo test corpus -- --ignored
 set -euo pipefail
 
 dir=${1:?usage: corpus.sh DIR [domain...]}

@@ -12,53 +12,14 @@ permissions:
   contents: read
 
 jobs:
+  # The oldest Rust the crate promises (rust-version in Cargo.toml) and the
+  # newest. Lints change between releases, so clippy runs on the newest only
   test:
-    runs-on: ubuntu-latest
-    # Each leg runs the Go it names, not the toolchain line from go.mod
-    env:
-      GOTOOLCHAIN: local
-    strategy:
-      matrix:
-        go: ["1.24", "stable"]
-    # Actions from actions/* keep their tags; third-party ones are pinned by hash
-    steps:
-      # nosemgrep: github-actions-mutable-action-tag
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # nosemgrep: github-actions-mutable-action-tag
-      - uses: actions/setup-go@v7
-        with:
-          go-version: ${{ matrix.go }}
-      - run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
-      - run: go test -race ./...
-
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      # nosemgrep: github-actions-mutable-action-tag
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # nosemgrep: github-actions-mutable-action-tag
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      # Every linter but the few .golangci.yml turns off; the version is fixed
-      # so that a new release cannot turn the build red on its own
-      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        with:
-          version: v2.15.0
-
-  # The Rust crate next to the Go module: the oldest Rust it promises
-  # (rust-version in Cargo.toml) and the newest. Lints change between
-  # releases, so clippy runs on the newest only
-  rust:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         toolchain: ["1.88", "stable"]
+    # Actions from actions/* keep their tags; third-party ones are pinned by hash
     steps:
       # nosemgrep: github-actions-mutable-action-tag
       - uses: actions/checkout@v7
@@ -74,19 +35,3 @@ jobs:
       - if: matrix.toolchain == 'stable'
         run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
-
-  cover:
-    runs-on: ubuntu-latest
-    steps:
-      # nosemgrep: github-actions-mutable-action-tag
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # nosemgrep: github-actions-mutable-action-tag
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      # The committed count of statements without a test must be what the tests
-      # give now: a change that leaves code untested shows in its own diff
-      - run: go run ./internal/cover
-      - run: git diff --exit-code -- coverage.txt README.md README.ru.md

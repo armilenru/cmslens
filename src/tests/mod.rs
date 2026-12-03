@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Oleg Smirnov
 // SPDX-License-Identifier: MIT
 
-//! Tests file for file with the Go tests they were translated from
-//! (`match_test.go` is `match_test.rs`), with the same names in snake case.
+//! Tests, file for file with the modules they check. Many began as the Go
+//! module's tests and keep their names in snake case.
 
 mod corpus_test;
 mod domain_test;
