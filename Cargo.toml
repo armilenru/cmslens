@@ -12,8 +12,6 @@ repository = "https://github.com/armilenru/cmslens"
 readme = "README.md"
 keywords = ["cms", "detection", "fingerprint", "website", "cli"]
 categories = ["command-line-utilities", "web-programming"]
-# The Go module next to the crate stays where it is until the crate replaces it
-exclude = ["*.go", "go.mod", "cmd/", "internal/", "coverage.txt", ".goreleaser.yaml", ".golangci.yml"]
 
 [lib]
 path = "src/lib.rs"
