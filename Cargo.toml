@@ -4,7 +4,7 @@
 [package]
 name = "cmslens"
 description = "Tells which CMS, site builder or web framework a website runs"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"

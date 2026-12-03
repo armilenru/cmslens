@@ -79,9 +79,9 @@ fn invalid_input_fails_without_network() {
     assert_eq!(out.status.code(), Some(2), "no domains is a usage error");
 }
 
-/// The version line has the form of the release archive and of the Go build,
-/// `cmslens 0.2.0`, with no leading `v`, so a bug report quotes the same line
-/// whichever way the command was installed.
+/// The version line has the form of the release archive, `cmslens 0.3.0`,
+/// with no leading `v`, so a bug report quotes the same line whichever way the
+/// command was installed.
 #[test]
 fn version_has_one_form() {
     let out = cmslens().arg("-version").output().unwrap();
