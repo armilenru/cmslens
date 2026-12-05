@@ -51,7 +51,7 @@ cmslens -file page.html
 | `-file PATH` | Detects from a saved HTML page instead of fetching a site. Nothing goes over the network, and no response headers are used. |
 | `-timeout DURATION` | Sets the time limit per site, such as `90s` or `2m`. Default: `60s`. |
 | `-scraperapi-key KEY` | Retries through [ScraperAPI](https://www.scraperapi.com/) when a site blocks the scanner or does not answer it. Default: the value of `$SCRAPERAPI_KEY`. |
-| `-country CODE` | Sets the ScraperAPI country code, such as `us` or `de`, for sites that answer only local visitors. Default: unset, and ScraperAPI picks the country. |
+| `-country CODE` | Sets the ScraperAPI country code, such as `us` or `de`, for sites that answer only local visitors. When a site does not answer at all, a second request goes without the country at the same time, and the country's answer wins. Default: unset, and ScraperAPI picks the country. |
 | `-lang VALUE` | Sets the `Accept-Language` header, such as `ru-RU`. Default: `en-US,en;q=0.9`. |
 | `-version` | Prints the version and exits. |
 | `-h` | Prints the list of flags and exits. |

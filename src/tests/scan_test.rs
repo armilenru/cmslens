@@ -41,7 +41,8 @@ fn silent_site_is_also_asked_from_anywhere() {
         ..Options::default()
     };
     let target = "https://example.ro";
-    let local = "https://api.scraperapi.com?api_key=key&url=https%3A%2F%2Fexample.ro&country_code=ru";
+    let local =
+        "https://api.scraperapi.com?api_key=key&url=https%3A%2F%2Fexample.ro&country_code=ru";
     let anywhere = "https://api.scraperapi.com?api_key=key&url=https%3A%2F%2Fexample.ro";
     assert_eq!(scraper_api_urls(&opts, target, true), [local, anywhere]);
     assert_eq!(scraper_api_urls(&opts, target, false), [local]);

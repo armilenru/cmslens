@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 use std::time::Duration;
 
 use futures::StreamExt;
+use futures::future::{Either, FutureExt};
 use futures::stream::FuturesUnordered;
 use http::{HeaderMap, HeaderValue, header};
 use memchr::memmem;
@@ -201,11 +202,12 @@ fn bypass_clients(headers: &HeaderMap) -> BypassPair {
 /// Tries ScraperAPI (when a key is set) and a direct request with certificate
 /// checks off at the same time; the first success wins, so a quick failure of
 /// one attempt does not bury the other. The attempt that loses is dropped,
-/// which cancels it.
+/// which cancels it. `silent` says the site did not answer the scanner at all.
 async fn attempt_waf_bypass(
     clients: &BypassPair,
     target_url: &str,
     opts: &Options,
+    silent: bool,
 ) -> Option<Fetched> {
     let try_fetch = |client: &Client, u: String| {
         let client = client.clone();
@@ -223,12 +225,32 @@ async fn attempt_waf_bypass(
         // credit instead of ten. Signatures read the server's markup, and the direct
         // path does not execute it either; rendering the page would mean checking
         // something other than what the main fetcher sees
-        attempts.push(try_fetch(
-            &clients.scraper,
-            scraper_api_url(opts, target_url),
-        ));
+        let mut urls = scraper_api_urls(opts, target_url, silent).into_iter();
+        let local = urls.next().map(|u| try_fetch(&clients.scraper, u));
+        let anywhere = urls.next().map(|u| try_fetch(&clients.scraper, u));
+        attempts.push(
+            async move {
+                match (local, anywhere) {
+                    (Some(local), Some(anywhere)) => {
+                        // Both run at once so the wait does not grow, but the
+                        // country's answer wins: sites answer a foreign visitor
+                        // differently, down to a stub page
+                        let local = std::pin::pin!(local);
+                        let anywhere = std::pin::pin!(anywhere);
+                        match futures::future::select(local, anywhere).await {
+                            Either::Left((Some(res), _)) => Some(res),
+                            Either::Left((None, anywhere)) => anywhere.await,
+                            Either::Right((res, local)) => local.await.or(res),
+                        }
+                    }
+                    (Some(only), None) => only.await,
+                    _ => None,
+                }
+            }
+            .boxed(),
+        );
     }
-    attempts.push(try_fetch(&clients.direct, target_url.to_owned()));
+    attempts.push(try_fetch(&clients.direct, target_url.to_owned()).boxed());
 
     while let Some(res) = attempts.next().await {
         if res.is_some() {
@@ -236,6 +258,22 @@ async fn attempt_waf_bypass(
         }
     }
     None
+}
+
+/// The ScraperAPI requests of one bypass, the preferred first: from the set
+/// country, and for a site that did not answer at all also from any country.
+/// A site closed to the scanner's country closes to the proxy of that country
+/// too, and a second credit is spent only on such rare sites.
+pub(crate) fn scraper_api_urls(opts: &Options, target_url: &str, silent: bool) -> Vec<String> {
+    let mut urls = vec![scraper_api_url(opts, target_url)];
+    if silent && !opts.scraper_country.is_empty() {
+        let anywhere = Options {
+            scraper_country: String::new(),
+            ..opts.clone()
+        };
+        urls.push(scraper_api_url(&anywhere, target_url));
+    }
+    urls
 }
 
 /// The ScraperAPI request that fetches `target_url`. The key travels in the
@@ -320,7 +358,9 @@ pub async fn scan(input: &str, opts: &Options) -> Result<ScanResult, Error> {
 
     let mut waf_behind = false;
     if needs_bypass(&page, fetch_err.as_ref(), opts) {
-        let Some(bypassed) = attempt_waf_bypass(&bypass_clients(&headers), &target_url, opts).await
+        let silent = fetch_err.is_some();
+        let Some(bypassed) =
+            attempt_waf_bypass(&bypass_clients(&headers), &target_url, opts, silent).await
         else {
             if let Some(e) = fetch_err {
                 return Err(Error::Fetch(e.to_string()));
