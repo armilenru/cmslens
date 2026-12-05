@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::Options;
-use crate::scan::scraper_api_url;
+use crate::scan::{scraper_api_url, scraper_api_urls};
 
 /// The ScraperAPI key travels in the query of the request, and the request
 /// went over plain http: anyone on the path between the scanner and
@@ -26,4 +26,29 @@ fn scraper_api_url_uses_https() {
         scraper_api_url(&opts, "https://example.com/?a=1"),
         "https://api.scraperapi.com?api_key=key&url=https%3A%2F%2Fexample.com%2F%3Fa%3D1&country_code=de"
     );
+}
+
+/// A site that does not answer at all may be closed to the country the scanner
+/// asks from: a Romanian site that drops Russian addresses refuses ScraperAPI's
+/// Russian proxy as well. Then a second request goes without the country, and
+/// the country's answer still comes first. A site that did answer, with a WAF
+/// page, costs one credit as before.
+#[test]
+fn silent_site_is_also_asked_from_anywhere() {
+    let opts = Options {
+        scraper_api_key: "key".to_owned(),
+        scraper_country: "ru".to_owned(),
+        ..Options::default()
+    };
+    let target = "https://example.ro";
+    let local = "https://api.scraperapi.com?api_key=key&url=https%3A%2F%2Fexample.ro&country_code=ru";
+    let anywhere = "https://api.scraperapi.com?api_key=key&url=https%3A%2F%2Fexample.ro";
+    assert_eq!(scraper_api_urls(&opts, target, true), [local, anywhere]);
+    assert_eq!(scraper_api_urls(&opts, target, false), [local]);
+
+    let no_country = Options {
+        scraper_api_key: "key".to_owned(),
+        ..Options::default()
+    };
+    assert_eq!(scraper_api_urls(&no_country, target, true), [anywhere]);
 }
