@@ -305,6 +305,11 @@ pub(crate) fn check_redirect(next: &Url, via: usize, max_redirects: usize) -> Re
 
 /// Mozilla's roots instead of the system store: the program ships as one
 /// static file, and the roots travel with it.
+#[expect(
+    deprecated,
+    reason = "rustls prefers aws-lc-rs for post-quantum key exchange; ring needs no CMake or \
+              NASM on the release targets, and only public pages are read"
+)]
 fn tls_config(insecure: bool) -> rustls::ClientConfig {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let builder = rustls::ClientConfig::builder_with_provider(Arc::clone(&provider))
