@@ -35,3 +35,14 @@ jobs:
       - if: matrix.toolchain == 'stable'
         run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
+      # A release stops when a library has no license text: this tells it at
+      # the change that brings the library in
+      - if: matrix.toolchain == 'stable'
+        name: Every library of a release has its license
+        run: |
+          targets=$(sed -n 's/.* target: \([a-z0-9_-]*\),.*/\1/p' .github/workflows/release.yml)
+          test -n "$targets" || { echo "release.yml names no target"; exit 1; }
+          for target in $targets; do
+            echo "$target"
+            cargo run --quiet --locked --example notices -- cmslens "$target" "$RUNNER_TEMP/licenses.txt"
+          done

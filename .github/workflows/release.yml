@@ -67,6 +67,9 @@ jobs:
           mkdir -p "$dir/docs/readme"
           cp LICENSE README.md README.ru.md "$dir/"
           cp docs/readme/header.*.png "$dir/docs/readme/"
+          # The libraries inside the program ask for their notices in every copy
+          cargo run --locked --example notices -- cmslens "$TARGET" "$dir/THIRD-PARTY-LICENSES.txt"
+          cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$dir/"
           if [ "$RUNNER_OS" = Windows ]; then
             cp "target/$TARGET/release/cmslens.exe" "$dir/"
             7z a "$dir.zip" "./$dir/*" > /dev/null

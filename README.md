@@ -208,3 +208,7 @@ match the version in `Cargo.toml`.
 ## License
 
 [MIT](LICENSE)
+
+Starting with the release after 0.3.0, each archive also carries the licenses
+of the libraries built into the program, in `THIRD-PARTY-LICENSES.txt` and
+`COPYRIGHT-library.html`.
