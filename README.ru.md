@@ -1,18 +1,20 @@
+<div align="center">
+
 [English](README.md) | **Русский**
 
-# cmslens
+<img src="docs/readme/header.ru.png" alt="cmslens. На чём сделан сайт: ответ одной командой в терминале">
 
 [![CI](https://github.com/armilenru/cmslens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/armilenru/cmslens/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/armilenru/cmslens)](https://github.com/armilenru/cmslens/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-cmslens определяет, на какой CMS, конструкторе сайтов или веб-фреймворке
-работает сайт. Он читает HTML страницы и заголовки ответа и сверяет их с
-таблицей из 556 платформ. В ней WordPress, Shopify, Drupal и Webflow, а также
-многие платформы, привычные для русскоязычных сайтов: 1С-Битрикс, Tilda,
-MODX, InSales, NetCat, UMI.CMS, uCoz и Flexbe.
+</div>
 
-Это библиотека на Rust и программа для командной строки.
+Назовите cmslens домен, и он скажет, на какой CMS, конструкторе или
+веб-фреймворке работает сайт. Он знает 556 платформ: от WordPress, Shopify и
+Webflow до привычных в России 1С-Битрикс, Tilda и MODX.
+
+Это программа для командной строки и библиотека на Rust.
 
 Попробовать в браузере: [armilen.ru/services/cms](https://www.armilen.ru/services/cms)
 работает на cmslens.
