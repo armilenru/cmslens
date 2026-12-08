@@ -1,18 +1,21 @@
+<div align="center">
+
 **English** | [Русский](README.ru.md)
 
-# cmslens
+<img src="docs/readme/header.en.png" alt="cmslens. Find out what a website is built with, right from your terminal">
 
 [![CI](https://github.com/armilenru/cmslens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/armilenru/cmslens/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/armilenru/cmslens)](https://github.com/armilenru/cmslens/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-cmslens tells which CMS, site builder or web framework a website runs. It reads
-the page's HTML and response headers and matches them against a table of 556
-platforms: WordPress, Shopify, Drupal and Webflow, and also many platforms
-common on Russian-language sites, such as 1C-Bitrix, Tilda, MODX, InSales,
-NetCat, UMI.CMS, uCoz and Flexbe.
+</div>
 
-It is a Rust library and a command-line tool.
+Give cmslens a domain, and it tells you which CMS, site builder, or web
+framework the site runs. It knows 556 platforms, from WordPress, Shopify, and
+Webflow to the ones common on Russian-language sites, such as 1C-Bitrix, Tilda,
+and MODX.
+
+Use it as a command-line tool or as a Rust library.
 
 Try it in the browser: [armilen.ru/en/services/cms](https://www.armilen.ru/en/services/cms)
 runs on cmslens.

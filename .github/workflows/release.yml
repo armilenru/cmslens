@@ -64,8 +64,9 @@ jobs:
       - name: Pack
         run: |
           dir="cmslens_${VERSION}_$NAME"
-          mkdir "$dir"
+          mkdir -p "$dir/docs/readme"
           cp LICENSE README.md README.ru.md "$dir/"
+          cp docs/readme/header.*.png "$dir/docs/readme/"
           if [ "$RUNNER_OS" = Windows ]; then
             cp "target/$TARGET/release/cmslens.exe" "$dir/"
             7z a "$dir.zip" "./$dir/*" > /dev/null
