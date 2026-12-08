@@ -216,3 +216,7 @@ cmslens ведёт [armilen](https://github.com/armilenru), на нём рабо
 ## Лицензия
 
 [MIT](LICENSE)
+
+Начиная с выпуска после 0.3.0 в каждом архиве лежат и лицензии библиотек,
+встроенных в программу: `THIRD-PARTY-LICENSES.txt` и
+`COPYRIGHT-library.html`.
