@@ -250,3 +250,16 @@ fn starter_app_wins_over_frontend_layer() {
         "VamShop has nothing to do with this site"
     );
 }
+
+/// duogeeks.com came out as "unknown": TanStack Start renders on the server
+/// without `id="root"`, and its router state travels in `$_TSR` scripts.
+#[test]
+fn tanstack_start_is_named() {
+    let html = concat!(
+        r#"<html><head><link rel="modulepreload" href="/assets/index-OeRtFut2.js"/></head><body><!--$-->"#,
+        r#"<script data-tsr-stream-part="">(self.$R=self.$R||{})["tsr"]=[];self.$_TSR={h(){this.hydrated=!0}}</script>"#,
+        r#"<script type="module" async="" src="/assets/index-OeRtFut2.js"></script></body></html>"#,
+    );
+    let got = select_winners(&score(html, &headers(&[])));
+    assert_eq!(got, names(&["TanStack Start"]));
+}
