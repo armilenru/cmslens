@@ -11,7 +11,7 @@
 </div>
 
 Give cmslens a domain, and it tells you which CMS, site builder, or web
-framework the site runs. It knows 556 platforms, from WordPress, Shopify, and
+framework the site runs. It knows 557 platforms, from WordPress, Shopify, and
 Webflow to the ones common on Russian-language sites, such as 1C-Bitrix, Tilda,
 and MODX.
 

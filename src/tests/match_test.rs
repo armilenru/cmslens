@@ -317,8 +317,8 @@ fn plans_follow_the_features() {
         }
     }
     let want = HashMap::from([
-        ("boundary literal", 294),
-        ("literal", 203),
+        ("boundary literal", 295),
+        ("literal", 204),
         ("pattern", 357),
     ]);
     assert_eq!(kinds, want);
