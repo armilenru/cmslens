@@ -182,13 +182,13 @@ fn frontend_layer_membership() {
     }
 }
 
-/// The table has 556 signatures. The test keeps the number visible on the next
+/// The table has 557 signatures. The test keeps the number visible on the next
 /// edit of the table, and compiling the table here is what proves every
 /// expression is valid.
 #[test]
 fn all_signatures_compile() {
-    assert_eq!(CMS_SIGNATURES.len(), 556);
-    assert_eq!(COMPILED.len(), 556);
+    assert_eq!(CMS_SIGNATURES.len(), 557);
+    assert_eq!(COMPILED.len(), 557);
     // Expressions are built on first use; build each one here
     for entry in COMPILED.iter() {
         let headers = entry.headers.iter().flat_map(|(_, items)| items);
@@ -249,4 +249,17 @@ fn starter_app_wins_over_frontend_layer() {
         !got.iter().any(|n| n == "VamShop"),
         "VamShop has nothing to do with this site"
     );
+}
+
+/// duogeeks.com came out as "unknown": `TanStack Start` renders on the server
+/// without `id="root"`, and its router state travels in `$_TSR` scripts.
+#[test]
+fn tanstack_start_is_named() {
+    let html = concat!(
+        r#"<html><head><link rel="modulepreload" href="/assets/index-OeRtFut2.js"/></head><body><!--$-->"#,
+        r#"<script data-tsr-stream-part="">(self.$R=self.$R||{})["tsr"]=[];self.$_TSR={h(){this.hydrated=!0}}</script>"#,
+        r#"<script type="module" async="" src="/assets/index-OeRtFut2.js"></script></body></html>"#,
+    );
+    let got = select_winners(&score(html, &headers(&[])));
+    assert_eq!(got, names(&["TanStack Start"]));
 }

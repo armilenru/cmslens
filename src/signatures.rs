@@ -2749,6 +2749,13 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
         body: &[bw(r"cdn[0-9]+\.plenty(markets|one)\.com/", 2.0), b(r"<meta[^>]+generator[^>]+plentymarkets"), b(r"\bplenty-shop-cookie")],
         ..NONE
     }),
+    // TanStack Start hands its router state to the page in `$_TSR` scripts
+    // marked `data-tsr-stream-part`; the server render has no `id="root"`
+    // (duogeeks.com)
+    entry("TanStack Start", Signature {
+        body: &[bw(r"\$_TSR", 2.0), bw(r"\bdata-tsr-stream-part", 2.0)],
+        ..NONE
+    }),
     entry("React", Signature {
         body: &[bw(r"\bdata-reactroot", 2.0), bw(r#"id="root""#, 1.0)],
         ..NONE
@@ -2788,7 +2795,16 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
 /// backend (headless), so they do not compete with the backend for its single
 /// place in the result of `select_winners`.
 pub(crate) const FRONTEND_LAYER: &[&str] = &[
-    "Next.js", "Nuxt.js", "Astro", "Svelte", "Gatsby", "React", "Vue", "Angular", "Vite",
+    "Next.js",
+    "Nuxt.js",
+    "Astro",
+    "Svelte",
+    "Gatsby",
+    "TanStack Start",
+    "React",
+    "Vue",
+    "Angular",
+    "Vite",
 ];
 
 pub(crate) fn is_frontend(name: &str) -> bool {
