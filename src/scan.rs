@@ -111,6 +111,10 @@ pub struct Details {
     pub server: String,
     #[serde(rename = "statusCode")]
     pub status_code: u16,
+    /// The host the site redirects to, when that is another domain: the result
+    /// describes that site. Empty for a redirect within the domain.
+    #[serde(rename = "movedTo", skip_serializing_if = "String::is_empty")]
+    pub moved_to: String,
 }
 
 /// What `scan` found. `detected` holds at most one engine and at most
@@ -173,6 +177,18 @@ async fn perform_initial_fetch(
     let plain = format!("http://{domain}");
     let res = client.fetch(&plain).await?;
     Ok((plain, res))
+}
+
+/// The host of `final_url` without `www.`, unless it is the scanned domain, its
+/// subdomain or its parent.
+pub(crate) fn moved_to(domain: &str, final_url: &str) -> String {
+    let within = |host: &str, parent: &str| {
+        host.strip_suffix(parent)
+            .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+    };
+    normalize_domain(final_url)
+        .filter(|host| !within(host, domain) && !within(domain, host))
+        .unwrap_or_default()
 }
 
 struct BypassPair {
@@ -356,6 +372,9 @@ pub async fn scan(input: &str, opts: &Options) -> Result<ScanResult, Error> {
         .map(|v| to_lower(&go_string(v.as_bytes())))
         .unwrap_or_default();
 
+    // Read before the bypass for the same reason: its address is ScraperAPI's
+    let moved_to = moved_to(&domain, &page.url);
+
     let mut waf_behind = false;
     if needs_bypass(&page, fetch_err.as_ref(), opts) {
         let silent = fetch_err.is_some();
@@ -373,6 +392,7 @@ pub async fn scan(input: &str, opts: &Options) -> Result<ScanResult, Error> {
                     title: String::new(),
                     server: server_header,
                     status_code: page.status_code,
+                    moved_to,
                 },
             });
         };
@@ -394,6 +414,7 @@ pub async fn scan(input: &str, opts: &Options) -> Result<ScanResult, Error> {
             title,
             server: first_non_empty(&server_header, "unknown").to_owned(),
             status_code: page.status_code,
+            moved_to,
         },
     })
 }

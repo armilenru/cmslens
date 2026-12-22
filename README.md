@@ -72,6 +72,9 @@ $ cmslens -json wordpress.org
 {"input":"wordpress.org","result":{"status":"ok","detected":["WordPress"],"wafBehind":false,"details":{"title":"Blog Tool, Publishing Platform, and CMS \u0026#124; WordPress.org","server":"nginx","statusCode":200}}}
 ```
 
+When the domain redirects to another one, `details` also has `movedTo` with the
+new host, and the answer describes the site at that address.
+
 The exit code is 0 when every site was read, 1 when a site gave an error or
 the file of `-file` could not be read, and 2 when the command line is wrong. A
 site that prints `unknown` or `blocked by an anti-bot page` counts as read.

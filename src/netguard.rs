@@ -217,6 +217,8 @@ pub(crate) struct Client {
 /// One fetched page.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Fetched {
+    /// The address that answered, after redirects.
+    pub(crate) url: String,
     pub(crate) status_code: u16,
     pub(crate) header: HeaderMap,
     /// Raw bytes, cut at the cap: decoding from legacy charsets is up to the
@@ -474,6 +476,7 @@ impl Client {
             .await
             .map_err(|e| request_error(&shown, &target, &e))?;
         let status_code = resp.status().as_u16();
+        let url = resp.url().to_string();
         let header = resp.headers().clone();
         // Whether the page was cut does not change the answer: features sit in
         // the first megabytes, and the detector reads what it got
@@ -481,6 +484,7 @@ impl Client {
             .await
             .map_err(|e| Error::Other(format!("reading response body: {}", error_text(&e))))?;
         Ok(Fetched {
+            url,
             status_code,
             header,
             body,
