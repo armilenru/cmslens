@@ -72,6 +72,9 @@ $ cmslens -json wordpress.org
 {"input":"wordpress.org","result":{"status":"ok","detected":["WordPress"],"wafBehind":false,"details":{"title":"Blog Tool, Publishing Platform, and CMS \u0026#124; WordPress.org","server":"nginx","statusCode":200}}}
 ```
 
+Если домен перенаправляет на другой, в `details` появляется `movedTo` с новым
+адресом: ответ относится к сайту по нему.
+
 Код выхода 0, если прочитаны все сайты; 1, если хотя бы один сайт дал ошибку
 или файл для `-file` не прочитан; 2, если командная строка неверна. Сайт с
 ответом `unknown` или `blocked by an anti-bot page` считается прочитанным.

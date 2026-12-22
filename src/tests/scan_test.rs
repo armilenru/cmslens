@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::Options;
-use crate::scan::{scraper_api_url, scraper_api_urls};
+use crate::scan::{moved_to, scraper_api_url, scraper_api_urls};
 
 /// The ScraperAPI key travels in the query of the request, and the request
 /// went over plain http: anyone on the path between the scanner and
@@ -52,4 +52,21 @@ fn silent_site_is_also_asked_from_anywhere() {
         ..Options::default()
     };
     assert_eq!(scraper_api_urls(&no_country, target, true), [anywhere]);
+}
+
+/// A domain that redirects to another one was answered with the other site's
+/// platform and not a word about the redirect.
+#[test]
+fn redirect_to_another_domain_is_named() {
+    let cases = [
+        ("old.example", "https://www.new.example/", "new.example"),
+        ("example.com", "https://www.example.com/", ""),
+        ("example.com", "https://shop.example.com/en", ""),
+        ("shop.example.com", "https://example.com/", ""),
+        ("example.com", "https://notexample.com/", "notexample.com"),
+        ("example.com", "", ""),
+    ];
+    for (domain, url, want) in cases {
+        assert_eq!(moved_to(domain, url), want, "{domain} -> {url}");
+    }
 }
