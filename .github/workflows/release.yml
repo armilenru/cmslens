@@ -83,6 +83,7 @@ jobs:
           name: ${{ matrix.name }}
           path: cmslens_*_${{ matrix.name }}.*
           if-no-files-found: error
+          retention-days: 1
 
   # Created only once every build is in: nobody downloads half a release
   publish:
