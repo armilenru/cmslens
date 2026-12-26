@@ -175,7 +175,7 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
     // `evo-` cannot stand here without a word boundary: the fragment matches at
     // the end of someone else's word, and transliteration ("derevo-alyuminievaya",
     // "dizanalevo-m") declared Evolution CMS on sites that do not run it at all.
-    // It is recognised by what belongs to the CMS itself: the snippets directory
+    // It is recognized by what belongs to the CMS itself: the snippets directory
     // (MODX Revolution does not have it) and the engine's name in the markup
     entry("Evolution CMS", Signature {
         body: &[b(r"<meta[^>]+generator[^>]+Evolution CMS"), b(r"assets/templates/"), b(r"assets/snippets/"), b(r"\bevolutioncms")],
@@ -278,7 +278,7 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
         ..NONE
     }),
     // A SaaS platform for restaurants and delivery: the platform builds the site
-    // and Next.js renders it. Recognised by its CDN and API domains, which sit on
+    // and Next.js renders it. Recognized by its CDN and API domains, which sit on
     // every client page and nowhere else. A bare `starterapp.ru` weighs less:
     // sites that merely link to the platform write it too
     entry("StarterApp", Signature {
@@ -999,7 +999,7 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
         ..NONE
     }),
     // A link to business.yandex.ru is not a feature: agencies that set up ads put
-    // it there too. Recognised by the "Site created in Yandex Business" badge and
+    // it there too. Recognized by the "Site created in Yandex Business" badge and
     // images from the business directory
     entry("Yandex Business", Signature {
         body: &[bw(r#"class="Branding_branding__"#, 2.0), b(r"avatars\.mds\.yandex\.net/get-(sprav|altay)")],
@@ -1186,7 +1186,7 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
         ..NONE
     }),
     // FluxBB forked from PunBB 1.2 and carries its markup: a forum on that ancient
-    // PunBB branch answers FluxBB. PunBB recognises its own version by the three
+    // PunBB branch answers FluxBB. PunBB recognizes its own version by the three
     // features above
     entry("FluxBB", Signature {
         body: &[b(r#"\bid="brdmain""#)],
@@ -1337,7 +1337,7 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
         ..NONE
     }),
     // An offline site builder uploads ready-made files and keeps no server of its
-    // own: recognised by its generator and the directory where it puts shared
+    // own: recognized by its generator and the directory where it puts shared
     // resources
     entry("Adobe Muse", Signature {
         body: &[b(r"\bmuseutils\.js"), b(r"\bmuseconfig\.js"), b(r"window\.Muse\.assets"), b(r"jquery\.musepolyfill")],
@@ -1463,7 +1463,7 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
     }),
     // `index.php?t=` is not a feature, even though it is FUDforum's URL scheme:
     // the same string showed up in a visit counter on swarajyamag.com (Quintype)
-    // and on thequint.com. The forum is recognised by its cookie
+    // and on thequint.com. The forum is recognized by its cookie
     entry("FUDforum", Signature {
         headers: &[
             ("set-cookie", &[h(r"\bfud_session")]),
@@ -1533,7 +1533,7 @@ pub(crate) static CMS_SIGNATURES: &[CmsEntry] = &[
         body: &[b(r"/_bridgetown/")],
         ..NONE
     }),
-    // The blogging platform is recognised by its CDN host: it stays even after the
+    // The blogging platform is recognized by its CDN host: it stays even after the
     // blog moves to the owner's domain
     entry("TypePad", Signature {
         body: &[b(r"<meta[^>]+generator[^>]+typepad")],
