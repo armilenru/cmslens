@@ -66,12 +66,12 @@ fn blocked_target(what: impl Into<String>) -> Error {
 /// Where the fetcher may not go. The list is explicit rather than "everything
 /// that is not public": the ready-made predicates of `std::net` know private
 /// networks and loopback, but not 169.254.169.254 (cloud metadata),
-/// 100.64.0.0/10 (neighbours at the same provider) or `2002::/16` (the same
+/// 100.64.0.0/10 (neighbors at the same provider) or `2002::/16` (the same
 /// 127.0.0.1 written as IPv6).
 const BLOCKED_V4: &[(Ipv4Addr, u32)] = &[
     (Ipv4Addr::UNSPECIFIED, 8), // "this host", behaves as localhost on Linux
     (Ipv4Addr::new(10, 0, 0, 0), 8), // private network
-    (Ipv4Addr::new(100, 64, 0, 0), 10), // CGNAT, addresses of neighbours at the same provider
+    (Ipv4Addr::new(100, 64, 0, 0), 10), // CGNAT, addresses of neighbors at the same provider
     (Ipv4Addr::new(127, 0, 0, 0), 8), // all of loopback, not just 127.0.0.1
     (Ipv4Addr::new(169, 254, 0, 0), 16), // link-local, cloud metadata lives here
     (Ipv4Addr::new(172, 16, 0, 0), 12), // private network
