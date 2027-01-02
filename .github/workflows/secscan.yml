@@ -42,7 +42,6 @@ jobs:
           TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
           SEMGREP: 1.188.0
         run: |
-          # shellcheck disable=SC2016 # jq, not the shell, reads the names in single quotes
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
           bin="$RUNNER_TEMP/bin"
@@ -92,6 +91,8 @@ jobs:
           "$bin/osv-scanner" scan --offline-vulnerabilities --download-offline-databases \
             --no-call-analysis=go --allow-no-lockfiles --format json -r . > "$RUNNER_TEMP/osv.json" || code=$?
           [ "$code" -ne 1 ] || code=0
+          # the names in single quotes are for jq, not for the shell
+          # shellcheck disable=SC2016
           verdict osv-scanner "$code" "$RUNNER_TEMP/osv.json" \
             '[(.results | arrays // error("no results"))[].packages[] | . as $p | .groups[]? | "\($p.package.name) \($p.package.version): \((.ids // []) + (.aliases // []) | unique | join(", "))"] | unique[]'
 
@@ -107,6 +108,8 @@ jobs:
           tar -xzf "$bin/trivy.tgz" -C "$bin" trivy
           code=0
           "$bin/trivy" fs --scanners misconfig --skip-version-check --format json --quiet . > "$RUNNER_TEMP/trivy.json" || code=$?
+          # the names in single quotes are for jq, not for the shell
+          # shellcheck disable=SC2016
           verdict trivy "$code" "$RUNNER_TEMP/trivy.json" \
             'if .SchemaVersion then .Results[]? else error("no results") end | .Target as $t | .Misconfigurations[]? | "\(.ID) \(.Title) in \($t):\(.CauseMetadata.StartLine // 1)"'
           exit "$bad"
